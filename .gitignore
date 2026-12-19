@@ -1,0 +1,7 @@
+backend/.env
+backend/uploads/
+backend/database/*.sqlite
+frontend/node_modules/
+backend/node_modules/
+frontend/dist/
+node_modules/
