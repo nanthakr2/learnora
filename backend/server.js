@@ -13,12 +13,22 @@ app.use(cors({
     if (!origin) return callback(null, true);
     try {
       const url = new URL(origin);
+      const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+      const renderHostname = process.env.RENDER_EXTERNAL_HOSTNAME;
       const allowed = url.hostname === 'localhost'
         || url.hostname.endsWith('.localhost')
         || url.hostname === '127.0.0.1'
         || /^192\.168\./.test(url.hostname)
         || /^10\./.test(url.hostname)
-        || /^172\.(1[6-9]|2\d|3[01])\./.test(url.hostname);
+        || /^172\.(1[6-9]|2\d|3[01])\./.test(url.hostname)
+        || (renderHostname && url.hostname === renderHostname)
+        || url.hostname.endsWith('.onrender.com')
+        || configuredOrigins.some((configured) => {
+          try { return new URL(configured).origin === url.origin; } catch { return false; }
+        });
       callback(allowed ? null : new Error('Origin not allowed'), allowed);
     } catch {
       callback(new Error('Origin not allowed'));
