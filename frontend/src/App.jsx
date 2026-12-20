@@ -59,7 +59,7 @@ function Protected({role,children}) {
   return children;
 }
 
-function Logo({dark=false}) { return <div className={`brand ${dark?'dark':''}`}><span className="brand-emblem"><img src="/jmc-emblem.png" alt="JMC emblem"/></span><div>JMC Study Portal<small>Academic Resources</small></div></div>; }
+function Logo({dark=false}) { return <div className={`brand ${dark?'dark':''}`}><span className="brand-emblem"><img src="/npn-emblem.png" alt="NPN emblem"/></span><div>NPN Study Portal<small>Academic Resources</small></div></div>; }
 function PasswordInput({name='password',onChange,minLength,required=true}) {
   const [visible,setVisible]=useState(false);
   return <div className="password-field">
@@ -107,7 +107,7 @@ function Credits(){
   const content=<div className="credits-content">
     <div className="credits-heading">
       <span className="credits-kicker"><Award size={16}/>Project credits</span>
-      <h1>People behind JMC Study Portal</h1>
+      <h1>People behind NPN Study Portal</h1>
       <p>With appreciation for the guidance and support that made this academic portal possible.</p>
     </div>
     <section className="developer-credit">
