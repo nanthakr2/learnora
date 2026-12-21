@@ -46,18 +46,38 @@ router.post('/auth/register', async (req, res) => {
 });
 
 router.post('/auth/login', async (req, res) => {
-  const email = emailOf(req.body.email);
-  const user = await get('SELECT * FROM users WHERE email=?', [email]);
-  if (!user || !(await bcrypt.compare(req.body.password || '', user.password))) return res.status(401).json({ message: 'Invalid email or password' });
-  const { password, ...safe } = user;
-  res.json({ token: tokenFor(user, 'student'), user: { ...safe, role: 'student' } });
+  try {
+    const email = emailOf(req.body.email);
+    const user = await get('SELECT * FROM users WHERE email=?', [email]);
+    if (!user || !(await bcrypt.compare(req.body.password || '', user.password))) return res.status(401).json({ message: 'Invalid email or password' });
+    const { password, ...safe } = user;
+    res.json({ token: tokenFor(user, 'student'), user: { ...safe, role: 'student' } });
+  } catch (error) {
+    console.error('Student login failed:', error);
+    res.status(500).json({ message: 'Unable to sign in right now' });
+  }
+});
+
+router.post('/auth/reset-password', async (req, res) => {
+  const { email, password, setupKey } = req.body;
+  if (setupKey !== process.env.ADMIN_SETUP_KEY) return res.status(403).json({ message: 'Invalid setup key' });
+  if (String(password || '').length < 6) return res.status(400).json({ message: 'Student password must be at least 6 characters' });
+  const user = await get('SELECT id FROM users WHERE email=?', [emailOf(email)]);
+  if (!user) return res.status(404).json({ message: 'Student account not found' });
+  await run('UPDATE users SET password=? WHERE id=?', [await bcrypt.hash(password, 12), user.id]);
+  res.json({ message: 'Student password reset successfully' });
 });
 
 router.post('/admin/login', async (req, res) => {
-  const admin = await get('SELECT * FROM admins WHERE email=?', [emailOf(req.body.email)]);
-  if (!admin || !(await bcrypt.compare(req.body.password || '', admin.password))) return res.status(401).json({ message: 'Invalid admin credentials' });
-  const { password, ...safe } = admin;
-  res.json({ token: tokenFor(admin, 'admin'), user: { ...safe, role: 'admin' } });
+  try {
+    const admin = await get('SELECT * FROM admins WHERE email=?', [emailOf(req.body.email)]);
+    if (!admin || !(await bcrypt.compare(req.body.password || '', admin.password))) return res.status(401).json({ message: 'Invalid admin credentials' });
+    const { password, ...safe } = admin;
+    res.json({ token: tokenFor(admin, 'admin'), user: { ...safe, role: 'admin' } });
+  } catch (error) {
+    console.error('Admin login failed:', error);
+    res.status(500).json({ message: 'Unable to sign in right now' });
+  }
 });
 
 router.post('/admin/setup', async (req, res) => {
